@@ -2,28 +2,278 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>특수학급 지원인력 일지</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>안양초 특수학급 지원인력 일지</title>
+
+  <!-- 홈 화면 앱(바로가기) 설정 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1e293b">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <!-- 아이폰 -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="안양초 지원일지">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
   <style>
-    html, body { margin: 0; height: 100%; background: #f1f5f9; }
+    html, body { margin: 0; height: 100%; background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; }
     iframe { border: 0; width: 100%; height: 100%; display: block; }
+
     .fallback {
       position: fixed; bottom: 10px; right: 10px;
-      font: 12px sans-serif; background: #fff; padding: 6px 10px;
+      font-size: 12px; background: #fff; padding: 6px 10px; color: #1d4ed8;
       border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.15);
     }
+
+    /* 바로가기 설치 안내 */
+    .install-sheet {
+      position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 460px;
+      background: #fff; border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15,23,42,.28);
+      border: 2px solid #bbf7d0;
+      padding: 14px 14px 12px; z-index: 50;
+      display: none;
+    }
+    .install-sheet.show { display: block; animation: up .25s ease-out; }
+    @keyframes up { from { transform: translate(-50%, 30px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    .install-head { display: flex; align-items: center; gap: 12px; }
+    .install-head img { width: 54px; height: 54px; border-radius: 12px; border: 1px solid #e2e8f0; }
+    .install-title { font-weight: 800; font-size: 15px; color: #0f172a; }
+    .install-sub { font-size: 12.5px; color: #64748b; margin-top: 2px; }
+    .install-close {
+      margin-left: auto; align-self: flex-start;
+      background: none; border: 0; font-size: 22px; color: #94a3b8; cursor: pointer; line-height: 1;
+    }
+    .install-body { margin-top: 10px; font-size: 13.5px; color: #1e293b; line-height: 1.6; }
+    .install-body ol { margin: 6px 0 0; padding-left: 20px; }
+    .install-body b { color: #15803d; }
+    .share-ico { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; }
+    .install-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .install-actions button, .install-actions a {
+      flex: 1; text-align: center; text-decoration: none;
+      border: 0; border-radius: 11px; padding: 11px 10px;
+      font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .btn-install { background: #15803d; color: #fff; }
+    .btn-later { background: #f1f5f9; color: #475569; }
+    .ios-arrow {
+      text-align: center; font-size: 22px; color: #15803d; margin-top: 4px;
+      animation: bob 1.2s infinite;
+    }
+    @keyframes bob { 50% { transform: translateY(4px); } }
   </style>
 </head>
 <body>
-  <!-- 웹앱 주소: 다시 배포해도 '배포 관리 → 수정 → 새 버전'으로 하면 이 주소는 바뀌지 않음 -->
   <iframe
+    id="appFrame"
     src="https://script.google.com/a/macros/haneolcho.goegu.kr/s/AKfycbwPRvapg18ol-EAUcZC7mMCZd5VRawC0ovtueBpXIso6seR7jy1294qzQNvfibQm_ldWg/exec"
     allow="clipboard-write"
-    title="특수학급 지원인력 일지"></iframe>
+    title="안양초 특수학급 지원인력 일지"></iframe>
 
-  <!-- 화면이 안 뜨는 경우(로그인 필요 등) 원래 주소로 바로 열기 -->
   <a class="fallback"
      href="https://script.google.com/a/macros/haneolcho.goegu.kr/s/AKfycbwPRvapg18ol-EAUcZC7mMCZd5VRawC0ovtueBpXIso6seR7jy1294qzQNvfibQm_ldWg/exec"
      target="_top">화면이 안 보이면 여기를 누르세요</a>
+
+  <!-- 바로가기 설치 안내 (초기 화면에서만, 설치 후 자동 숨김) -->
+  <div id="installSheet" class="install-sheet" role="dialog" aria-label="홈 화면 바로가기 만들기">
+    <div class="install-head">
+      <img src="icons/icon-192.png" alt="">
+      <div>
+        <div class="install-title">휴대폰 홈 화면에 바로가기 만들기</div>
+        <div class="install-sub">다음부터 아이콘을 누르면 바로 일지를 쓸 수 있어요</div>
+      </div>
+      <button class="install-close" type="button" aria-label="닫기" onclick="dismissInstall()">×</button>
+    </div>
+    <div id="installBody" class="install-body"></div>
+    <div id="installActions" class="install-actions"></div>
+  </div>
+
+  <script>
+    (function () {
+      var PAGE_URL = 'https://gdragonsam.github.io/support-log/';
+      var KEY_INSTALLED = 'supportlog-installed';
+      var KEY_LATER = 'supportlog-install-later';
+      var LATER_DAYS = 7;
+
+      var sheet = document.getElementById('installSheet');
+      var body = document.getElementById('installBody');
+      var actions = document.getElementById('installActions');
+
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+      var isKakao = /KAKAOTALK/i.test(ua);
+      var isInApp = isKakao || /NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(ua);
+      var isSamsung = /SamsungBrowser/i.test(ua);
+      var isIOSChrome = isIOS && /CriOS/i.test(ua);
+      var isIOSSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|Whale|NAVER/i.test(ua) && !isInApp;
+
+      var deferredPrompt = null;
+      var currentView = 'landing';
+      var ready = false;
+
+      function store(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+      function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+      function isStandalone() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+               window.navigator.standalone === true;
+      }
+
+      /* 서비스 워커 등록 (안드로이드 설치 조건) */
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+      }
+
+      /* 홈 화면 아이콘으로 실행 중이면 안내를 아예 띄우지 않음 */
+      if (isStandalone()) {
+        store(KEY_INSTALLED, '1');
+        return;
+      }
+
+      var shareSvg = '<svg class="share-ico" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+
+      function laterButton() {
+        return '<button type="button" class="btn-later" onclick="dismissInstall()">다음에</button>';
+      }
+
+      /* 기기·브라우저별 안내 내용 */
+      function buildContent() {
+        // 1) 안드로이드 크롬 등: 설치 버튼 한 번으로 끝
+        if (deferredPrompt) {
+          body.innerHTML = '아래 <b>[홈 화면에 추가]</b>를 누른 뒤 <b>설치</b>를 누르세요.';
+          actions.innerHTML = '<button type="button" class="btn-install" onclick="runInstall()">홈 화면에 추가</button>' + laterButton();
+          return true;
+        }
+        // 2) 카카오톡·네이버 등 앱 안 브라우저: 바깥 브라우저로 열기
+        if (isInApp) {
+          if (isAndroid) {
+            var intentUrl = 'intent://' + PAGE_URL.replace(/^https?:\/\//, '') +
+              '#Intent;scheme=https;package=com.android.chrome;end';
+            body.innerHTML = '지금 화면(카카오톡·네이버 등 앱 안 화면)에서는 바로가기를 만들 수 없어요.<br><b>크롬으로 열기</b>를 누른 뒤 다시 안내를 따라 주세요.';
+            actions.innerHTML = '<a class="btn-install" href="' + intentUrl + '">크롬으로 열기</a>' + laterButton();
+          } else if (isIOS && isKakao) {
+            body.innerHTML = '카카오톡 안 화면에서는 바로가기를 만들 수 없어요.<br><b>사파리로 열기</b>를 누른 뒤 다시 안내를 따라 주세요.';
+            actions.innerHTML = '<a class="btn-install" href="kakaotalk://web/openExternal?url=' + encodeURIComponent(PAGE_URL) + '">사파리로 열기</a>' + laterButton();
+          } else {
+            body.innerHTML = '지금 화면에서는 바로가기를 만들 수 없어요.<br>오른쪽 위 또는 아래의 <b>⋯ 메뉴 → "Safari로 열기"(또는 "다른 브라우저로 열기")</b>를 누른 뒤 다시 안내를 따라 주세요.';
+            actions.innerHTML = laterButton();
+          }
+          return true;
+        }
+        // 3) 아이폰 사파리
+        if (isIOSSafari) {
+          body.innerHTML = '<ol>' +
+            '<li>화면 아래(또는 주소창 옆) <b>공유 버튼</b> ' + shareSvg + ' 을 누르세요.</li>' +
+            '<li>목록을 위로 밀어 <b>"홈 화면에 추가"</b>를 누르세요.</li>' +
+            '<li>오른쪽 위 <b>"추가"</b>를 누르면 끝!</li></ol>' +
+            '<div class="ios-arrow">⬇</div>';
+          actions.innerHTML = laterButton();
+          return true;
+        }
+        // 4) 아이폰 크롬
+        if (isIOSChrome) {
+          body.innerHTML = '<ol>' +
+            '<li>주소창 오른쪽 <b>공유 버튼</b> ' + shareSvg + ' 을 누르세요.</li>' +
+            '<li><b>"홈 화면에 추가"</b>를 누르세요. (안 보이면 "더보기"에서 찾기)</li>' +
+            '<li><b>"추가"</b>를 누르면 끝!</li></ol>';
+          actions.innerHTML = laterButton();
+          return true;
+        }
+        // 5) 기타 아이폰 브라우저
+        if (isIOS) {
+          body.innerHTML = '아이폰에서는 <b>사파리</b>에서 바로가기를 만들 수 있어요.<br>이 주소를 사파리에서 열어 주세요: <b>' + PAGE_URL.replace('https://', '') + '</b>';
+          actions.innerHTML = laterButton();
+          return true;
+        }
+        // 6) 삼성 인터넷
+        if (isAndroid && isSamsung) {
+          body.innerHTML = '<ol>' +
+            '<li>화면 아래 <b>≡ 메뉴</b>를 누르세요.</li>' +
+            '<li><b>"현재 페이지 추가" → "홈 화면"</b>을 누르세요.</li>' +
+            '<li><b>"추가"</b>를 누르면 끝!</li></ol>';
+          actions.innerHTML = laterButton();
+          return true;
+        }
+        // 7) 그 밖의 안드로이드 브라우저
+        if (isAndroid) {
+          body.innerHTML = '<ol>' +
+            '<li>오른쪽 위 <b>⋮ 메뉴</b>를 누르세요.</li>' +
+            '<li><b>"홈 화면에 추가"</b> 또는 <b>"앱 설치"</b>를 누르세요.</li>' +
+            '<li><b>"설치/추가"</b>를 누르면 끝!</li></ol>';
+          actions.innerHTML = laterButton();
+          return true;
+        }
+        // 컴퓨터 등: 설치 버튼이 없으면 안내 생략
+        return false;
+      }
+
+      function shouldShow() {
+        if (!ready || isStandalone()) return false;
+        if (currentView !== 'landing') return false;
+        if (read(KEY_INSTALLED) === '1' && !deferredPrompt) return false;
+        var later = parseInt(read(KEY_LATER) || '0', 10);
+        if (later && Date.now() < later) return false;
+        return true;
+      }
+
+      function refresh() {
+        if (shouldShow() && buildContent()) {
+          sheet.classList.add('show');
+        } else {
+          sheet.classList.remove('show');
+        }
+      }
+
+      /* 안드로이드(크롬·엣지·삼성 일부): 설치 가능 신호 */
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        store(KEY_INSTALLED, null);   // 신호가 온다 = 아직 설치 안 됨
+        refresh();
+      });
+
+      /* 설치 완료 → 자동 숨김 */
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        store(KEY_INSTALLED, '1');
+        sheet.classList.remove('show');
+      });
+
+      window.runInstall = function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function (choice) {
+          if (choice.outcome === 'accepted') {
+            store(KEY_INSTALLED, '1');
+            sheet.classList.remove('show');
+          }
+          deferredPrompt = null;
+        });
+      };
+
+      window.dismissInstall = function () {
+        store(KEY_LATER, String(Date.now() + LATER_DAYS * 24 * 60 * 60 * 1000));
+        sheet.classList.remove('show');
+      };
+
+      /* 일지 앱이 알려 주는 현재 화면: 초기 화면(landing)에서만 안내 */
+      window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (d && d.type === 'supportlog-view') {
+          currentView = d.view;
+          refresh();
+        }
+      });
+
+      /* 안드로이드 크롬의 설치 신호를 잠시 기다린 뒤 안내 표시 */
+      setTimeout(function () { ready = true; refresh(); }, 2500);
+    })();
+  </script>
 </body>
 </html>
